@@ -11,7 +11,7 @@ from sklearn.linear_model import HuberRegressor
 from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score
 
 
-from src.config import (SEED, file_names, target, predictors, variables, numerical_cols, sentinel_col)
+from src.config import (SEED, file_names, target, predictors, variables, all_predictors, numerical_cols, sentinel_col, MIN_STATION_OBS, TEMPORAL_GAP_DAYS, MEDITERRANEAN_LAT_BOUNDS, MEDITERRANEAN_LON_BOUNDS)
 
 def load_and_clean_data(file):
     
@@ -195,32 +195,14 @@ def compare_outlier_treatment(
     comparison = pd.DataFrame({
         "Metric": ["MAE", "RMSE", "R2"],
         "Without outlier treatment": [
-            mean_absolute_error(
-                y_test,
-                y_pred_original
-            ),
-            np.sqrt(mean_squared_error(
-                y_test,
-                y_pred_original
-            )),
-            r2_score(
-                y_test,
-                y_pred_original
-            )
+            mean_absolute_error(y_test, y_pred_original),
+            np.sqrt(mean_squared_error(y_test, y_pred_original)),
+            r2_score(y_test,y_pred_original)
         ],
         "With outlier treatment": [
-            mean_absolute_error(
-                y_test,
-                y_pred_treated
-            ),
-            np.sqrt(mean_squared_error(
-                y_test,
-                y_pred_treated
-            )),
-            r2_score(
-                y_test,
-                y_pred_treated
-            )
+            mean_absolute_error(y_test, y_pred_treated),
+            np.sqrt(mean_squared_error(y_test, y_pred_treated)),
+            r2_score(y_test, y_pred_treated)
         ]
     })
 
