@@ -64,5 +64,3 @@ numerical_cols = [
 
 # Variables for missingness indicators
 sentinel_col = ["NO2", "CO", "O3"]
-
-MEDITERRANEAN_LON_BOUNDS = (-10.0, 38.0)
