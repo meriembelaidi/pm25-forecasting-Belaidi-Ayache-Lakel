@@ -11,7 +11,7 @@ from sklearn.linear_model import HuberRegressor
 from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score
 
 
-from src.config import (SEED, file_names, target, predictors, variables, all_predictors, numerical_cols, sentinel_col, MIN_STATION_OBS, TEMPORAL_GAP_DAYS, MEDITERRANEAN_LAT_BOUNDS, MEDITERRANEAN_LON_BOUNDS)
+from src.config import (SEED, file_names, target, predictors, variables, numerical_cols, sentinel_col)
 
 def load_and_clean_data(file):
     
