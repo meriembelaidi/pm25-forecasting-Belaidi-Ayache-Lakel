@@ -33,7 +33,6 @@ engineered_predictors = [
     "day_of_year_cos",
 ]
 
-all_predictors = predictors + engineered_predictors
 
 # Variables used for EDA visualizations
 variables = [
@@ -66,8 +65,4 @@ numerical_cols = [
 # Variables for missingness indicators
 sentinel_col = ["NO2", "CO", "O3"]
 
-# Cleaning & splitting thresholds
-MIN_STATION_OBS = 10
-TEMPORAL_GAP_DAYS = 1
-MEDITERRANEAN_LAT_BOUNDS = (30.0, 48.0)
 MEDITERRANEAN_LON_BOUNDS = (-10.0, 38.0)
