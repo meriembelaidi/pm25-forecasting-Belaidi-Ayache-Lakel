@@ -1,27 +1,125 @@
 [
     {
         "fold": 1,
-        "train_size": 27860,
-        "validation_size": 6975
+        "strategy": "GroupKFold_by_sensor_name",
+        "train_size": 26357,
+        "validation_size": 6591,
+        "n_train_stations": 59,
+        "n_val_stations": 14,
+        "val_stations": [
+            "AIX CENTRE ECOLE ART",
+            "ALCANTARILLA",
+            "CAMPANILLAS CIFA",
+            "CASTELL\u00d3-PENYETA",
+            "CENCA1",
+            "ECONOMATO",
+            "FR03043",
+            "LA ALJORRA",
+            "LOS BARRIOS",
+            "MEDITERR\u00c1NEO",
+            "MOMPEAN",
+            "RONDA SUR",
+            "SAGUNT PORT",
+            "VAL\u00c8NCIA-POLIT\u00c8CNIC"
+        ]
     },
     {
         "fold": 2,
-        "train_size": 27875,
-        "validation_size": 6960
+        "strategy": "GroupKFold_by_sensor_name",
+        "train_size": 26342,
+        "validation_size": 6606,
+        "n_train_stations": 59,
+        "n_val_stations": 14,
+        "val_stations": [
+            "BURRIANA",
+            "Barcelona - Porta - Can Drag\u00f3",
+            "CAMPAMENTO",
+            "CENMO1",
+            "CORTIJILLOS",
+            "E7:EL ZABAL",
+            "FR02020",
+            "FR03014",
+            "FR03029",
+            "FR03030",
+            "PALACIO CONGRESOS",
+            "Sant Andreu de la Barca",
+            "VAL\u00c8NCIA-PISTA DE SILLA",
+            "VILLENA PARQUE FERIA"
+        ]
     },
     {
         "fold": 3,
-        "train_size": 27867,
-        "validation_size": 6968
+        "strategy": "GroupKFold_by_sensor_name",
+        "train_size": 26357,
+        "validation_size": 6591,
+        "n_train_stations": 59,
+        "n_val_stations": 14,
+        "val_stations": [
+            "ALBALAT DELS TARONGERS",
+            "ALCORA",
+            "GRANADA - NORTE",
+            "HOSTELER\u00cdA",
+            "MOLINA DE SEGURA",
+            "ONTINYENT",
+            "PUENTE MAYORGA",
+            "SAN ROQUE (S6)",
+            "TORRENT-EL VEDAT",
+            "VALLE DE ESCOMBRERAS",
+            "VAL\u00c8NCIA - AVD. FRANCIA",
+            "VAL\u00c8NCIA-CENTRE",
+            "VILA-SECA (IES VILA-SECA)",
+            "Vila-seca"
+        ]
     },
     {
         "fold": 4,
-        "train_size": 27879,
-        "validation_size": 6956
+        "strategy": "GroupKFold_by_sensor_name",
+        "train_size": 26366,
+        "validation_size": 6582,
+        "n_train_stations": 57,
+        "n_val_stations": 16,
+        "val_stations": [
+            "BENICASSIM",
+            "C. Restoy, 51, Almeria, Spain",
+            "CARRANQUE",
+            "ELDA-LACY",
+            "FR02013",
+            "FR03006",
+            "GUADARRANQUE",
+            "Granollers",
+            "MADREVIEJA",
+            "Mollet del Vall\u00e8s",
+            "Perafort",
+            "Rognac les Brets",
+            "Rosia Road",
+            "SAGUNT CEA",
+            "VALLE",
+            "VAL\u00c8NCIA - MOL\u00cd DEL SOL"
+        ]
     },
     {
         "fold": 5,
-        "train_size": 27859,
-        "validation_size": 6976
+        "strategy": "GroupKFold_by_sensor_name",
+        "train_size": 26370,
+        "validation_size": 6578,
+        "n_train_stations": 58,
+        "n_val_stations": 15,
+        "val_stations": [
+            "ALGAR DE PAL\u00c0NCIA",
+            "ALMASSORA-C. P. OCHANDO",
+            "COLEGIO (S1)",
+            "E2: ALCORNOCALES",
+            "E4:RINCONCILLO",
+            "Fos Les Carabins",
+            "LA L\u00cdNEA",
+            "La Sagrera",
+            "QUART DE POBLET",
+            "SAN BASILIO",
+            "Santa Perp\u00e8tua de Mogoda",
+            "TORREVIEJA",
+            "Tarragona",
+            "VAL\u00c8NCIA OLIVERETA",
+            "VILAMARXANT"
+        ]
     }
 ]

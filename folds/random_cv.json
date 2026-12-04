@@ -1,27 +1,32 @@
 [
     {
         "fold": 1,
-        "train_size": 27868,
-        "validation_size": 6967
+        "strategy": "RandomKFold_leakage_benchmark_only",
+        "train_size": 26358,
+        "validation_size": 6590
     },
     {
         "fold": 2,
-        "train_size": 27868,
-        "validation_size": 6967
+        "strategy": "RandomKFold_leakage_benchmark_only",
+        "train_size": 26358,
+        "validation_size": 6590
     },
     {
         "fold": 3,
-        "train_size": 27868,
-        "validation_size": 6967
+        "strategy": "RandomKFold_leakage_benchmark_only",
+        "train_size": 26358,
+        "validation_size": 6590
     },
     {
         "fold": 4,
-        "train_size": 27868,
-        "validation_size": 6967
+        "strategy": "RandomKFold_leakage_benchmark_only",
+        "train_size": 26359,
+        "validation_size": 6589
     },
     {
         "fold": 5,
-        "train_size": 27868,
-        "validation_size": 6967
+        "strategy": "RandomKFold_leakage_benchmark_only",
+        "train_size": 26359,
+        "validation_size": 6589
     }
 ]

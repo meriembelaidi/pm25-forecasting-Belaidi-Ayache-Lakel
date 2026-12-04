@@ -1,27 +1,72 @@
 [
     {
         "fold": 1,
-        "train_size": 5809,
-        "validation_size": 5805
+        "strategy": "DateBlocked_TimeSeriesSplit",
+        "gap_days_requested": 1,
+        "actual_gap_days": 2,
+        "train_size": 3701,
+        "validation_size": 3559,
+        "train_date_min": "2016-11-25",
+        "train_date_max": "2019-06-21",
+        "val_date_min": "2019-06-24",
+        "val_date_max": "2020-11-26",
+        "n_train_stations": 19,
+        "n_val_stations": 22
     },
     {
         "fold": 2,
-        "train_size": 11614,
-        "validation_size": 5805
+        "strategy": "DateBlocked_TimeSeriesSplit",
+        "gap_days_requested": 1,
+        "actual_gap_days": 1,
+        "train_size": 7260,
+        "validation_size": 4863,
+        "train_date_min": "2016-11-25",
+        "train_date_max": "2020-11-26",
+        "val_date_min": "2020-11-28",
+        "val_date_max": "2021-12-23",
+        "n_train_stations": 23,
+        "n_val_stations": 34
     },
     {
         "fold": 3,
-        "train_size": 17419,
-        "validation_size": 5805
+        "strategy": "DateBlocked_TimeSeriesSplit",
+        "gap_days_requested": 1,
+        "actual_gap_days": 1,
+        "train_size": 12119,
+        "validation_size": 6229,
+        "train_date_min": "2016-11-25",
+        "train_date_max": "2021-12-22",
+        "val_date_min": "2021-12-24",
+        "val_date_max": "2023-06-05",
+        "n_train_stations": 39,
+        "n_val_stations": 47
     },
     {
         "fold": 4,
-        "train_size": 23224,
-        "validation_size": 5805
+        "strategy": "DateBlocked_TimeSeriesSplit",
+        "gap_days_requested": 1,
+        "actual_gap_days": 1,
+        "train_size": 18323,
+        "validation_size": 6509,
+        "train_date_min": "2016-11-25",
+        "train_date_max": "2023-06-04",
+        "val_date_min": "2023-06-06",
+        "val_date_max": "2024-05-09",
+        "n_train_stations": 52,
+        "n_val_stations": 48
     },
     {
         "fold": 5,
-        "train_size": 29029,
-        "validation_size": 5805
+        "strategy": "DateBlocked_TimeSeriesSplit",
+        "gap_days_requested": 1,
+        "actual_gap_days": 1,
+        "train_size": 24843,
+        "validation_size": 8087,
+        "train_date_min": "2016-11-25",
+        "train_date_max": "2024-05-08",
+        "val_date_min": "2024-05-10",
+        "val_date_max": "2025-04-03",
+        "n_train_stations": 65,
+        "n_val_stations": 50
     }
 ]
