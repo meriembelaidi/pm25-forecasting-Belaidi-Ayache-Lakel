@@ -44,7 +44,7 @@ def _build_huber_model_pipeline(epsilon: float = 1.35, alpha: float = 1e-4, max_
 def compute_regression_metrics(y_true, y_pred) -> dict:
     """
     Compute overall MAE, RMSE, R2 and episode-specific metrics for PM2.5 > 25
-    and PM2.5 > 50 ug/m3 (matching report Section 6.6).
+    and PM2.5 > 50 ug/m3
     """
     yt = np.asarray(y_true, dtype=float)
     yp = np.asarray(y_pred, dtype=float)
@@ -132,8 +132,8 @@ def tune_huber_temporal_cv(
     output_path=None,
 ) -> tuple[pd.DataFrame, float, float]:
     """
-    Step 9: Exhaustive 4x4 grid search over HuberRegressor hyperparameters
-    (Table 1 of report) on Temporal CV folds, fitting all transforms inside each fold.
+    Exhaustive 4x4 grid search over HuberRegressor hyperparameters
+    on Temporal CV folds, fitting all transforms inside each fold
     """
     rows = []
     for eps in epsilon_grid:
@@ -215,8 +215,8 @@ def evaluate_final_test(
     coef_output_path=None,
 ) -> tuple[pd.DataFrame, pd.DataFrame, np.ndarray]:
     """
-    Step 10: Fit final tuned HuberRegressor on the development set (train + val)
-    and evaluate once on the untouched test set alongside simple baselines.
+    Fit final tuned HuberRegressor on the development set (train + val)
+    and evaluate once on the untouched test set alongside simple baselines
     """
     X_dev = dev_df[feature_cols].copy()
     y_dev = dev_df[target].to_numpy(dtype=float)
@@ -282,7 +282,7 @@ def run_ablation_study(
     stats_output_path=None,
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
     """
-    Step 11: Systematic ablation study across feature families and outlier clipping,
+    Systematic ablation study across feature families and outlier clipping,
     evaluated on Temporal CV and Final Test, with paired statistical tests (Wilcoxon
     signed-rank and paired t-test) on test absolute errors vs. Base predictors.
     """
