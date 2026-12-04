@@ -52,11 +52,7 @@ _VAR_META = {
 
 
 def _compute_daily_acf(daily_series: pd.Series, nlags: int = 24, min_pairs: int = 10) -> np.ndarray:
-    """
-    Compute autocorrelation on a continuous daily calendar series (with NaNs for
-    missing dates) so lag k strictly represents k calendar days rather than
-    k compressed observations.
-    """
+    
     if STATSMODELS_AVAILABLE:
         try:
             vals = sm_acf(daily_series.to_numpy(dtype=float), nlags=nlags, missing="conservative", fft=False)
@@ -306,13 +302,7 @@ def generate_outlier_comparison(
     output_path=None,
     overlap_output_path=None,
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """
-    Save and compare all outlier detection methods:
-    - Univariate: IQR (1.5*IQR) and Z-score (|z| > 3) per variable
-    - Multivariate: Isolation Forest (contamination=0.05) and Local Outlier Factor
-      (n_neighbors=20, contamination=0.05) on predictors
-    Saves results/outlier_comparison.csv and results/outlier_methods_overlap.csv.
-    """
+   
     out_path = Path(output_path) if output_path is not None else (RESULTS_DIR / "outlier_comparison.csv")
     overlap_path = (
         Path(overlap_output_path)
