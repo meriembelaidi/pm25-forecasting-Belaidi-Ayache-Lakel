@@ -1,0 +1,5 @@
+sensor_name,n_rows_total,n_distinct_coords,n_distinct_ids,ids,max_shift_km,date_min,date_max,details,interpretation
+LA ALJORRA,528,2,2,"84, 86",0.1613,2023-12-30,2026-02-09,"id=86 (37.692500, -1.065900): 359 rows [2024-09-01 to 2026-02-09] | id=84 (37.693611, -1.064722): 169 rows [2023-12-30 to 2024-08-28]",Minor metadata/precision update (< 0.2 km; same physical station)
+MOLINA DE SEGURA,490,2,2,"105, 107",0.0128,2024-01-28,2026-02-09,"id=105 (38.057300, -1.204700): 149 rows [2024-01-28 to 2024-08-30] | id=107 (38.057373, -1.204813): 341 rows [2024-08-30 to 2026-02-09]",Minor metadata/precision update (< 0.2 km; same physical station)
+MOMPEAN,894,2,2,"83, 87",0.1615,2020-12-30,2026-02-09,"id=87 (37.601800, -0.976200): 354 rows [2024-08-31 to 2026-02-09] | id=83 (37.603056, -0.975278): 540 rows [2020-12-30 to 2024-08-28]",Minor metadata/precision update (< 0.2 km; same physical station)
+SAN BASILIO,579,2,2,"104, 109",0.1786,2023-09-20,2026-02-09,"id=109 (37.992300, -1.145900): 344 rows [2024-08-30 to 2026-02-09] | id=104 (37.993611, -1.144722): 235 rows [2023-09-20 to 2024-08-30]",Minor metadata/precision update (< 0.2 km; same physical station)
