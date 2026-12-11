@@ -1,156 +1,143 @@
 # splits.py
+
 import json
 from pathlib import Path
+
 import numpy as np
 import pandas as pd
 
-try:
-    from sklearn.model_selection import TimeSeriesSplit, GroupKFold, KFold
-    SKLEARN_AVAILABLE = True
-except ImportError:
-    SKLEARN_AVAILABLE = False
+from src.config import (
+    SHARED_DATASET_PATH,
+    SHARED_FOLD_PATHS,
+    SHARED_TARGET_COL,
+    FOLD_SUMMARY_CSV,
+    target,
+)
 
-from src.config import SEED, FOLDS_DIR
-
-
-def _fallback_timeseries_split(n_samples: int, n_splits: int = 5, gap: int = 0):
-    fold_size = n_samples // (n_splits + 1)
-    splits = []
-    for k in range(1, n_splits + 1):
-        val_start = k * fold_size
-        val_end = (k + 1) * fold_size if k < n_splits else n_samples
-        train_end = max(0, val_start - gap)
-        splits.append((np.arange(0, train_end), np.arange(val_start, val_end)))
-    return splits
+FOLD_KINDS = ("standard", "temporal", "spatial")
 
 
-def _fallback_group_kfold(groups: pd.Series, n_splits: int = 5):
-    unique_groups = np.array(sorted(groups.unique()))
-    buckets = np.array_split(unique_groups, n_splits)
-    splits = []
-    for b in buckets:
-        val_mask = groups.isin(b).to_numpy()
-        splits.append((np.where(~val_mask)[0], np.where(val_mask)[0]))
-    return splits
+# loading
+def load_shared_dataset(path=None, rename_target: bool = True) -> pd.DataFrame:
+    """Load the professor's dataset. The target column ``target`` is renamed to
+    the project's internal name (``pm25``) unless ``rename_target=False``"""
+    p = Path(path) if path is not None else SHARED_DATASET_PATH
+    df = pd.read_csv(p)
+    df["date"] = pd.to_datetime(df["date"])
+    if not (df["row_id"].to_numpy() == np.arange(len(df))).all():
+        raise ValueError("row_id must be 0..N-1 in file order")
+    if rename_target and SHARED_TARGET_COL in df.columns and target != SHARED_TARGET_COL:
+        df = df.rename(columns={SHARED_TARGET_COL: target})
+    return df
 
 
-def _fallback_kfold(n_samples: int, n_splits: int = 5, seed: int = SEED):
-    rng = np.random.default_rng(seed)
-    idx = rng.permutation(n_samples)
-    buckets = np.array_split(idx, n_splits)
-    splits = []
-    for i in range(n_splits):
-        val_idx = buckets[i]
-        train_idx = np.concatenate([buckets[j] for j in range(n_splits) if j != i])
-        splits.append((train_idx, val_idx))
-    return splits
+def load_shared_folds(kind: str, path=None):
+    """Return a list of ``(train_row_ids, validation_row_ids)`` numpy arrays"""
+    if kind not in FOLD_KINDS:
+        raise ValueError(f"kind must be one of {FOLD_KINDS}")
+    p = Path(path) if path is not None else SHARED_FOLD_PATHS[kind]
+    with open(p, encoding="utf-8") as f:
+        raw = json.load(f)
+    raw = sorted(raw, key=lambda d: d["fold"])
+    return [
+        (np.asarray(d["train_indices"], dtype=int),
+         np.asarray(d["validation_indices"], dtype=int))
+        for d in raw
+    ]
 
 
-def create_validation_splits(
-    train_df: pd.DataFrame,
-    validation_df: pd.DataFrame,
-    predictors,
-    output_dir=None,
-    n_splits: int = 5,
-    gap_days: int = 1,
-):
-    
-    out_path = Path(output_dir) if output_dir is not None else FOLDS_DIR
-    out_path.mkdir(parents=True, exist_ok=True)
+def select_rows(df: pd.DataFrame, row_ids) -> pd.DataFrame:
+    """Rows of ``df`` whose ``row_id`` is in ``row_ids`` (order of ``row_ids``)"""
+    return df.set_index("row_id", drop=False).loc[np.asarray(row_ids)].reset_index(drop=True)
 
-    development_df = pd.concat([train_df, validation_df], ignore_index=True)
-    development_df["date"] = pd.to_datetime(development_df["date"], errors="coerce")
-    development_df = development_df.dropna(subset=["date"]).sort_values(["date", "sensor_name"]).reset_index(drop=True)
 
-    X_development = development_df[predictors]
+def split_by_set(df: pd.DataFrame):
+    """Return ``(development_df, test_df)`` using the professor's ``set`` column
+    development = training + validation, test = independent final test period"""
+    development_df = df[df["set"].isin(["training", "validation"])].copy()
+    test_df = df[df["set"] == "test"].copy()
+    return development_df, test_df
 
-    # 1. Temporal cross-validation (split on unique sorted dates, never row indices)
-    unique_dates = np.array(sorted(development_df["date"].unique()))
-    if SKLEARN_AVAILABLE:
-        tscv = TimeSeriesSplit(n_splits=n_splits, gap=0)
-        date_folds = list(tscv.split(unique_dates))
+
+# --------------------------------------------------------------- validation
+def check_cleaning_matches_shared(clean_df: pd.DataFrame, shared_df: pd.DataFrame,
+                                  raise_on_error: bool = True) -> dict:
+    """Check that our own cleaning of the raw file gives the shared dataset"""
+    problems = []
+    if len(clean_df) != len(shared_df):
+        problems.append(f"row count differs: ours={len(clean_df)} shared={len(shared_df)}")
     else:
-        date_folds = _fallback_timeseries_split(len(unique_dates), n_splits=n_splits, gap=0)
+        a = clean_df.reset_index(drop=True)
+        b = shared_df.reset_index(drop=True)
+        for col in ["id", "sensor_name"]:
+            if not (a[col].to_numpy() == b[col].to_numpy()).all():
+                problems.append(f"column {col} differs (or row order differs)")
+        if not (pd.to_datetime(a["date"]).to_numpy() == b["date"].to_numpy()).all():
+            problems.append("column date differs (or row order differs)")
+        for col in ["latitude", "longitude", "temperature_celsius", "pressure_mb",
+                    "wind_u", "wind_v", "NO2", "CO", "O3", "AOD", target]:
+            if not np.allclose(a[col].to_numpy(float), b[col].to_numpy(float),
+                               rtol=0, atol=1e-9, equal_nan=True):
+                problems.append(f"column {col} differs")
+    report = {"ok": not problems, "n_ours": int(len(clean_df)),
+              "n_shared": int(len(shared_df)), "problems": problems}
+    if problems and raise_on_error:
+        raise AssertionError("Cleaned data does not match the shared dataset: " + "; ".join(problems))
+    return report
 
-    temporal_folds = []
-    temporal_summary = []
-    for i, (tr_date_idx, va_date_idx) in enumerate(date_folds, start=1):
-        val_dates = unique_dates[va_date_idx]
-        val_start_date = pd.Timestamp(val_dates[0])
-        # Enforce at least `gap_days` full calendar days skipped between train_max and val_min
-        train_cutoff_date = val_start_date - pd.Timedelta(days=gap_days + 1)
 
-        candidate_train_dates = pd.to_datetime(unique_dates[tr_date_idx])
-        train_dates = candidate_train_dates[candidate_train_dates <= train_cutoff_date]
+def validate_shared_folds(df: pd.DataFrame, verbose: bool = True) -> pd.DataFrame:
 
-        tr_idx = np.where(development_df["date"].isin(train_dates))[0]
-        va_idx = np.where(development_df["date"].isin(val_dates))[0]
-        temporal_folds.append((tr_idx, va_idx))
+    dev_ids = set(df.loc[df["set"].isin(["training", "validation"]), "row_id"])
+    by_id = df.set_index("row_id")
+    rows, errors = [], []
 
-        tr_sub = development_df.iloc[tr_idx]
-        va_sub = development_df.iloc[va_idx]
-        actual_gap_days = int((va_sub["date"].min() - tr_sub["date"].max()).days - 1)
+    for kind in FOLD_KINDS:
+        folds = load_shared_folds(kind)
+        all_val = []
+        for i, (tr, va) in enumerate(folds):
+            tr_set, va_set = set(tr.tolist()), set(va.tolist())
+            if tr_set & va_set:
+                errors.append(f"{kind} fold {i}: train/validation overlap")
+            if not (tr_set | va_set) <= dev_ids:
+                errors.append(f"{kind} fold {i}: uses rows outside the development set")
+            tr_df, va_df = by_id.loc[tr], by_id.loc[va]
+            gap = np.nan
+            if kind == "temporal":
+                gap = (va_df["date"].min() - tr_df["date"].max()).days - 1
+                if tr_df["date"].max() >= va_df["date"].min():
+                    errors.append(f"temporal fold {i}: train not strictly before validation")
+            if kind == "spatial" and set(tr_df["id"]) & set(va_df["id"]):
+                errors.append(f"spatial fold {i}: a sensor id is in train and validation")
+            all_val.extend(va.tolist())
+            rows.append({
+                "scheme": kind, "fold": i,
+                "n_train": len(tr), "n_validation": len(va),
+                "train_start": tr_df["date"].min().date(), "train_end": tr_df["date"].max().date(),
+                "val_start": va_df["date"].min().date(), "val_end": va_df["date"].max().date(),
+                "gap_days": gap,
+                "n_train_ids": tr_df["id"].nunique(), "n_val_ids": va_df["id"].nunique(),
+                "n_ids_in_both": len(set(tr_df["id"]) & set(va_df["id"])),
+            })
+        if len(all_val) != len(set(all_val)):
+            errors.append(f"{kind}: a row is in the validation part of two folds")
+        if kind in ("standard", "spatial") and set(all_val) != dev_ids:
+            errors.append(f"{kind}: validation folds do not cover the development set")
+        if kind == "temporal" and not set(all_val) <= dev_ids:
+            errors.append("temporal: validation folds leave the development set")
 
-        temporal_summary.append({
-            "fold": i,
-            "strategy": "DateBlocked_TimeSeriesSplit",
-            "gap_days_requested": int(gap_days),
-            "actual_gap_days": actual_gap_days,
-            "train_size": int(len(tr_idx)),
-            "validation_size": int(len(va_idx)),
-            "train_date_min": str(tr_sub["date"].min().date()),
-            "train_date_max": str(tr_sub["date"].max().date()),
-            "val_date_min": str(va_sub["date"].min().date()),
-            "val_date_max": str(va_sub["date"].max().date()),
-            "n_train_stations": int(tr_sub["sensor_name"].nunique()),
-            "n_val_stations": int(va_sub["sensor_name"].nunique()),
-        })
+    summary = pd.DataFrame(rows)
+    if verbose:
+        print(summary.to_string(index=False))
+    if errors:
+        raise AssertionError("Fold validation failed:\n- " + "\n- ".join(errors))
+    if verbose:
+        print("All shared folds are valid.")
+    return summary
 
-    with open(out_path / "temporal_cv.json", "w", encoding="utf-8") as f:
-        json.dump(temporal_summary, f, indent=4)
 
-    # 2. Spatial cross-validation
-    groups = development_df["sensor_name"]
-    if SKLEARN_AVAILABLE:
-        gkf = GroupKFold(n_splits=n_splits)
-        spatial_folds = list(gkf.split(X_development, groups=groups))
-    else:
-        spatial_folds = _fallback_group_kfold(groups, n_splits=n_splits)
-
-    spatial_summary = []
-    for i, (tr_idx, va_idx) in enumerate(spatial_folds, start=1):
-        tr_sub = development_df.iloc[tr_idx]
-        va_sub = development_df.iloc[va_idx]
-        spatial_summary.append({
-            "fold": i,
-            "strategy": "GroupKFold_by_sensor_name",
-            "train_size": int(len(tr_idx)),
-            "validation_size": int(len(va_idx)),
-            "n_train_stations": int(tr_sub["sensor_name"].nunique()),
-            "n_val_stations": int(va_sub["sensor_name"].nunique()),
-            "val_stations": sorted(va_sub["sensor_name"].unique().tolist()),
-        })
-
-    with open(out_path / "spatial_cv.json", "w", encoding="utf-8") as f:
-        json.dump(spatial_summary, f, indent=4)
-
-    # 3. Random cross-validation
-    if SKLEARN_AVAILABLE:
-        kf = KFold(n_splits=n_splits, shuffle=True, random_state=SEED)
-        random_folds = list(kf.split(X_development))
-    else:
-        random_folds = _fallback_kfold(len(X_development), n_splits=n_splits, seed=SEED)
-
-    random_summary = []
-    for i, (tr_idx, va_idx) in enumerate(random_folds, start=1):
-        random_summary.append({
-            "fold": i,
-            "strategy": "RandomKFold_leakage_benchmark_only",
-            "train_size": int(len(tr_idx)),
-            "validation_size": int(len(va_idx)),
-        })
-
-    with open(out_path / "random_cv.json", "w", encoding="utf-8") as f:
-        json.dump(random_summary, f, indent=4)
-
-    return temporal_folds, spatial_folds, random_folds
+def save_fold_summary(summary: pd.DataFrame, path=None) -> Path:
+    p = Path(path) if path is not None else FOLD_SUMMARY_CSV
+    p.parent.mkdir(parents=True, exist_ok=True)
+    summary.to_csv(p, index=False)
+    return p

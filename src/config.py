@@ -17,6 +17,7 @@ RESULTS_DIR = PROJECT_ROOT / "results"
 FIGURES_DIR = PROJECT_ROOT / "Figures"
 FOLDS_DIR = PROJECT_ROOT / "folds"
 OUTPUTS_DIR = PROJECT_ROOT / "outputs"
+SHARED_DATA_DIR = DATA_DIR / "shared"
 
 # Key file paths
 RAW_DATA_PATH = RAW_DATA_DIR / "combined_gee_pm25.csv"
@@ -24,6 +25,19 @@ PM25_RAW_PATH = RAW_DATA_DIR / "pm25.csv"
 CLEANED_DATA_PATH = PROCESSED_DATA_DIR / "data_cleaned.csv"
 EXPLORATORY_DATA_CSV = RESULTS_DIR / "Exploratory_Data.csv"
 EXPLORATORY_TEMPORAL_CSV = RESULTS_DIR / "Exploratory_temporal.csv"
+
+
+SHARED_DATASET_PATH = SHARED_DATA_DIR / "shared_cleaned_dataset.csv"
+SHARED_FOLD_PATHS = {
+    "standard": FOLDS_DIR / "folds_standard.json",   # shuffled 5-fold on the development set
+    "temporal": FOLDS_DIR / "folds_temporal.json",   # expanding window, 1-day gap
+    "spatial": FOLDS_DIR / "folds_spatial.json",     # grouped by sensor `id`
+}
+SHARED_TARGET_COL = "target"
+FOLD_SUMMARY_CSV = RESULTS_DIR / "fold_summary.csv"
+
+# Cleaning rules that reproduce the shared dataset from the raw file
+MIN_OBS_PER_STATION = 100 
 
 # Raw files list (gee_features_daily.csv is optional if too large for repo)
 file_names = ["combined_gee_pm25.csv", "gee_features_daily.csv", "pm25.csv"]

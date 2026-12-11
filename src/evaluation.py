@@ -283,8 +283,8 @@ def run_ablation_study(
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
     """
     Systematic ablation study across feature families and outlier clipping,
-    evaluated on Temporal CV and Final Test, with paired statistical tests (Wilcoxon
-    signed-rank and paired t-test) on test absolute errors vs. Base predictors.
+    evaluated on Temporal CV and Final Test with paired statistical tests (Wilcoxon
+    signed-rank and paired t-test) on test absolute errors vs Base predictors
     """
     dev_aug = add_missingness_indicators(dev_df)
     test_aug = add_missingness_indicators(test_df)

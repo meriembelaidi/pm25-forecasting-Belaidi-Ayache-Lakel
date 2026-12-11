@@ -1,3 +1,11 @@
+# ==============================================================================
+# LEGACY EXPLORATORY SCRIPT - do not use for results.
+# It cleans the data differently from the professor's shared dataset
+# (median-merges duplicates, keeps low-observation stations, uses its own 70/15/15
+# row split and its own CV folds). The reference pipeline is:
+#     scripts/run_eda.py  ->  src/preprocessing.py, src/features.py, src/splits.py
+# which uses data/shared/shared_cleaned_dataset.csv and folds/folds_*.json.
+# ==============================================================================
 import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt

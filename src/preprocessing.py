@@ -22,6 +22,7 @@ from src.config import (
     SEED,
     RAW_DATA_PATH,
     CLEANED_DATA_PATH,
+    MIN_OBS_PER_STATION,
     target,
     predictors,
     variables,
@@ -143,19 +144,11 @@ class _HuberRegressorFallback:
             quad = abs_z <= eps
 
             h = np.where(quad, 0.5 * z ** 2, eps * abs_z - 0.5 * eps ** 2)
-            # sklearn Huber objective: sum(sigma + sigma * h * 2?) -> standard: sum(sigma * (1 + 2*h)?)
-            # Using Huber loss: sum(sigma + sigma * h) + alpha * ||w||^2
-            # Wait: at quad, sigma * 0.5 * (res/sigma)^2 = 0.5 * res^2 / sigma.
-            # d/d(w) = -X^T (psi(z)), where psi(z) = z if |z|<=eps else eps*sign(z)
-            # For exact Huber loss sum(sigma * (0.5 + h)) + 0.5*alpha*||w||^2:
             val = np.sum(sigma * (0.5 + h)) + 0.5 * alpha * np.dot(w, w)
 
             psi = np.where(quad, z, eps * np.sign(z))
             grad_w = -(X_arr.T @ psi) + alpha * w
             grad_b = -np.sum(psi)
-            # d/d(log_sigma) = sigma * d/d(sigma)
-            # d/d(sigma) [sigma * (0.5 + h(res/sigma))] = 0.5 + h - z * psi
-            # Notice for quad: 0.5 + 0.5 z^2 - z^2 = 0.5 * (1 - z^2); for linear: 0.5 - 0.5*eps^2
             d_sigma = np.sum(0.5 + h - z * psi)
             grad_log_sigma = sigma * d_sigma
             return float(val), np.concatenate([grad_w, [grad_b, grad_log_sigma]])
@@ -214,7 +207,7 @@ class _PipelineFallback:
 
 
 def _haversine_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
-    """Compute great-circle distance in kilometers between two (lat, lon) points."""
+    """Compute great-circle distance in kilometers between two (lat, lon) points"""
     r = 6371.0
     phi1, phi2 = np.radians(lat1), np.radians(lat2)
     dphi = np.radians(lat2 - lat1)
@@ -310,7 +303,7 @@ def audit_raw_data(df: pd.DataFrame) -> dict:
 
 
 # ==============================================================================
-# STEP 2: Missing Values Analysis (Never impute target PM2.5)
+# STEP 2: Missing Values Analysis
 # ==============================================================================
 def analyze_missing_values(df: pd.DataFrame) -> dict:
     
@@ -350,7 +343,7 @@ def analyze_missing_values(df: pd.DataFrame) -> dict:
 
 
 # ==============================================================================
-# STEP 3: Outlier Detection & Analysis (Do NOT auto-delete all outliers)
+# STEP 3: Outlier Detection & Analysis
 # ==============================================================================
 def detect_outliers(df: pd.DataFrame, cols=None) -> pd.DataFrame:
     
@@ -440,7 +433,7 @@ def check_temporal_spatial_coherence(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def load_and_clean_data(file_path=None, save_cleaned: bool = False) -> pd.DataFrame:
-   
+
     path = Path(file_path) if file_path is not None else RAW_DATA_PATH
     df = pd.read_csv(path)
     orig_cols = df.columns.tolist()
@@ -456,18 +449,22 @@ def load_and_clean_data(file_path=None, save_cleaned: bool = False) -> pd.DataFr
     invalid_pm25 = (df[target] <= 0) | (df[target] >= 500)
     df = df.loc[~invalid_pm25].copy()
 
-    # Deterministic sort and median-merge on (sensor_name, date)
-    df = df.sort_values(["sensor_name", "date", "id"]).reset_index(drop=True)
-    if df.duplicated(subset=["sensor_name", "date"]).any():
+    # Only a true duplicate of the same sensor (id) on the same day is merged.
+    if df.duplicated(subset=["id", "date"]).any():
         numeric_agg_cols = [c for c in predictors + [target] if c in df.columns]
-        agg_dict = {col: "first" for col in orig_cols if col not in ("sensor_name", "date")}
+        agg_dict = {col: "first" for col in orig_cols if col not in ("id", "date")}
         for col in numeric_agg_cols:
             agg_dict[col] = "median"
-        df = (
-            df.groupby(["sensor_name", "date"], as_index=False, sort=False)
-            .agg(agg_dict)
-        )
-        df = df[orig_cols].sort_values(["sensor_name", "date", "id"]).reset_index(drop=True)
+        df = df.groupby(["id", "date"], as_index=False, sort=False).agg(agg_dict)
+        df = df[orig_cols]
+
+    # Drop stations with too few valid observations
+    obs_per_station = df.groupby("sensor_name")[target].transform("size")
+    df = df.loc[obs_per_station >= MIN_OBS_PER_STATION].copy()
+
+    # Deterministic order used by the shared folds
+    df = df.sort_values(["date", "id"]).reset_index(drop=True)
+    df.insert(0, "row_id", np.arange(len(df)))
 
     if save_cleaned:
         CLEANED_DATA_PATH.parent.mkdir(parents=True, exist_ok=True)
@@ -477,42 +474,15 @@ def load_and_clean_data(file_path=None, save_cleaned: bool = False) -> pd.DataFr
 
 
 # ==============================================================================
-# STEP 6: Chronological Split with Temporal Gap (Zero Data Leakage)
+# STEP 6: Train / validation / test split
+# The split is NOT computed here any more: it is defined by the professor in
+# the `set` and `fold` columns of shared_cleaned_dataset.csv and in the fold
+# files. Use src.splits.split_by_set() and src.splits.load_shared_folds().
 # ==============================================================================
-def chronological_split(
-    df: pd.DataFrame,
-    train_frac: float = 0.70,
-    val_frac: float = 0.15,
-    gap_days: int = 1,
-):
-
-    df = df.copy()
-    df["date"] = pd.to_datetime(df["date"], errors="coerce")
-    df = df.sort_values(["date", "sensor_name"]).reset_index(drop=True)
-
-    unique_dates = np.array(sorted(df["date"].unique()))
-    n_dates = len(unique_dates)
-
-    train_cut_idx = int(n_dates * train_frac)
-    val_cut_idx = int(n_dates * (train_frac + val_frac))
-
-    train_end_date = pd.Timestamp(unique_dates[train_cut_idx - 1])
-    val_start_date = train_end_date + pd.Timedelta(days=gap_days + 1)
-
-    val_end_date = pd.Timestamp(unique_dates[val_cut_idx - 1])
-    if val_end_date < val_start_date:
-        val_end_date = val_start_date
-    test_start_date = val_end_date + pd.Timedelta(days=gap_days + 1)
-
-    train_df = df[df["date"] <= train_end_date].copy().reset_index(drop=True)
-    validation_df = df[(df["date"] >= val_start_date) & (df["date"] <= val_end_date)].copy().reset_index(drop=True)
-    test_df = df[df["date"] >= test_start_date].copy().reset_index(drop=True)
-
-    return train_df, validation_df, test_df
 
 
 # ==============================================================================
-# STEP 7: Leak-Free Imputation, Scaling & Pipeline
+# STEP 7: Leak-Free Imputation Scaling & Pipeline
 # ==============================================================================
 def build_preprocessing_pipeline(k=None):
     

@@ -430,7 +430,7 @@ def generate_exploratory_data_csv(df: pd.DataFrame, output_path=None) -> pd.Data
         else:
             slope, trend_pval = 0.0, np.nan
 
-        # Seasonal amplitude (range across monthly mean target values)
+        # Seasonal amplitude 
         monthly_means = grp_daily_obs.groupby(grp_daily_obs.index.month).mean()
         seasonal_amplitude = (
             float(monthly_means.max() - monthly_means.min())
