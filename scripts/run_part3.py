@@ -3,7 +3,7 @@
     python scripts/run_part3.py                  # everything
     python scripts/run_part3.py --skip-ablation  # faster: no model variants
 
-Needs the Part 2 outputs in results/<group>/ and the raw data in data/raw/.
+Needs the Part 2 outputs in results/G3/ and the raw data in data/raw/.
 The 2025 test set is not used.
 """
 import argparse
