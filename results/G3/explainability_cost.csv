@@ -1,0 +1,6 @@
+model,method,time_s,n_folds,note
+Huber,permutation_importance,8.759914917999822,15,10 repeats per feature
+Huber_default,permutation_importance,9.25870668499988,15,10 repeats per feature
+Persistence,permutation_importance,3.6343639089998305,15,10 repeats per feature
+Huber,linear_SHAP,0.5631846939998013,15,closed form; assumes independent features
+Huber_default,linear_SHAP,0.5942549110000073,15,closed form; assumes independent features

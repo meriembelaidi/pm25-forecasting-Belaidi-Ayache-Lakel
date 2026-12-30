@@ -1,0 +1,10 @@
+analysis,status,detail
+"Descriptive statistics, paired tests, optimism gaps",done,"Huber, Huber_default, Persistence"
+Permutation importance,done,"all 3 models, 15 validation folds"
+Linear coefficients with bootstrap CI,done,"Huber, Huber_default"
+SHAP (optional),done,exact closed form for the two linear models
+Ranking stability,done,"Persistence uses one input, so rankings are not assessable"
+Local explanations,done,temporal CV validation rows
+Ablation: features and preprocessing,done,"tuned Huber only, temporal CV"
+Ablation: validation schemes,done,from saved scores
+"ElasticNet, SVR-RBF, XGBoost, SARIMAX, LSTM, CNN-LSTM, Stacking",not available,"no code, predictions or results for these models in this project"

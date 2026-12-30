@@ -1,4 +1,10 @@
-model,random_minus_temporal,random_minus_spatial
-Huber,-0.2299657510608082,0.028182421205313446
-Huber_default,-0.20793713168826855,0.03684152201673818
-Persistence,-0.04432024240555421,0.03702171392542297
+model,gap,rmse_random,rmse_other,gap_rmse,ci95_low,ci95_high,interpretation
+Huber,random_minus_temporal,9.615628974567825,9.845594725628633,-0.2299657510608082,-3.713068687212774,3.150682016563484,"random CV reports LOWER error (optimistic); the interval includes 0, so the sign is uncertain"
+Huber,random_minus_spatial,9.615628974567825,9.587446553362513,0.02818242120531167,-2.5630083881916543,2.694946600602458,"random CV reports HIGHER error (not optimistic); the interval includes 0, so the sign is uncertain"
+Huber,random_minus_temporal_gap1_only,9.615628974567825,10.890386540674754,-1.2747575661069295,-4.646632747837801,2.119506382222537,"random CV reports LOWER error (optimistic); the interval includes 0, so the sign is uncertain"
+Huber_default,random_minus_temporal,9.69469670140936,9.90263383309763,-0.20793713168827033,-3.708784313540324,3.2373306120517067,"random CV reports LOWER error (optimistic); the interval includes 0, so the sign is uncertain"
+Huber_default,random_minus_spatial,9.69469670140936,9.65785517939262,0.03684152201673996,-2.467352578262453,2.662579025762492,"random CV reports HIGHER error (not optimistic); the interval includes 0, so the sign is uncertain"
+Huber_default,random_minus_temporal_gap1_only,9.69469670140936,10.947300452132154,-1.2526037507227947,-4.734301762975784,2.1738754417254977,"random CV reports LOWER error (optimistic); the interval includes 0, so the sign is uncertain"
+Persistence,random_minus_temporal,10.655257863962445,10.699578106367998,-0.044320242405552435,-4.270729572164226,3.945487821273903,"random CV reports LOWER error (optimistic); the interval includes 0, so the sign is uncertain"
+Persistence,random_minus_spatial,10.655257863962445,10.618236150037022,0.03702171392542297,-2.9074841604207324,3.060772177578227,"random CV reports HIGHER error (not optimistic); the interval includes 0, so the sign is uncertain"
+Persistence,random_minus_temporal_gap1_only,10.655257863962445,11.824897635302024,-1.169639771339579,-5.256760850420046,2.949332841193134,"random CV reports LOWER error (optimistic); the interval includes 0, so the sign is uncertain"
