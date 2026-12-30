@@ -1,0 +1,11 @@
+check,passed
+refitted models reproduce saved Part 2 RMSE,True
+refitted Huber reproduces saved predictions,True
+comparisons pair the same folds; Wilcoxon p-values agree with SciPy,True
+Holm never lowers a p-value,True
+"importance covers every model, fold and feature, on validation rows",True
+stability values recomputed from feature_importance.csv,True
+local cases use the true observed values,True
+no 2025 test row used in local explanations,True
+ablation delta = ablated - full,True
+all figures written,True
